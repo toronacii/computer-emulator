@@ -1,0 +1,2 @@
+[debug] [2025-10-08T12:59:19.415Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2025-10-08T12:59:19.417Z] > authorizing via signed-in user (app.group.silas@gmail.com)

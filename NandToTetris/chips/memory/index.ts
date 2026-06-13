@@ -8,3 +8,4 @@ export * from './RAM64.ts';
 export * from './RAM512.ts';
 export * from './RAM4K.ts';
 export * from './RAM16K.ts';
+export * from './PC.ts';

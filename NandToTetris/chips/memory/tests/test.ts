@@ -11,6 +11,7 @@ import { RAM64 } from "../RAM64.ts";
 import { RAM512 } from "../RAM512.ts";
 import { RAM4K } from "../RAM4K.ts";
 import { RAM16K } from "../RAM16K.ts";
+import { PC } from "../PC.ts";
 
 Deno.test("SRLatch test", () => {
   const latch = new SRLatch();
@@ -138,6 +139,20 @@ Deno.test("RAM16K test", () => {
     "RAM16K",
     { in_: "in" },
     parseRAMN(14),
+  );
+});
+
+Deno.test("PC test", () => {
+  const pc = new PC();
+
+  evaluate(
+    (time: string, in_: Bool16, reset: Bool, load: Bool, inc: Bool) => {
+      const clock = time.includes("+") ? 1 : 0;
+      return pc.tick(in_, reset, load, inc, clock);
+    },
+    "PC",
+    { in_: "in" },
+    parseRegister,
   );
 });
 

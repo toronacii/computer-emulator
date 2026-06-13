@@ -2,23 +2,36 @@ import { assertEquals } from "jsr:@std/assert/equals";
 import { getCases } from "../../util.ts";
 import { SRLatch } from "../SRLatch.ts";
 import { Bool } from "../../../types.ts";
+import { DLatch } from "../DLatch.ts";
 
-Deno.test('SRLatch test', () => {
+Deno.test("SRLatch test", () => {
   const latch = new SRLatch();
   evaluate((time: string, set: Bool, reset: Bool) => {
     return latch.tick(set, reset);
-  }, 'SRLatch');
-})
+  }, "SRLatch");
+});
+
+Deno.test("DLatch test", () => {
+  const dLatch = new DLatch();
+
+  evaluate(
+    (time: string, in_: Bool, enable: Bool) => {
+      return dLatch.tick(in_, enable);
+    },
+    "DLatch",
+    { in_: "in" },
+  );
+});
 
 function evaluate(fn: Function, file: string, args?: any) {
-  const cases = getCases(fn, 'memory/tests/cases/' + file, args, parse);
+  const cases = getCases(fn, "memory/tests/cases/" + file, args, parse);
   cases.forEach(([value, expected], i) => {
     assertEquals(value, expected, `Failed on index: ${i}`);
   });
 }
 
 function parse(name: string, value: any, defaultParse: Function) {
-  if (name === 'time') {
+  if (name === "time") {
     return value;
   }
 

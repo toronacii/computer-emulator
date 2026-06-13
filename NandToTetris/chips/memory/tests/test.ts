@@ -3,6 +3,7 @@ import { getCases } from "../../util.ts";
 import { SRLatch } from "../SRLatch.ts";
 import { Bool } from "../../../types.ts";
 import { DLatch } from "../DLatch.ts";
+import { DFF } from "../DFF.ts";
 
 Deno.test("SRLatch test", () => {
   const latch = new SRLatch();
@@ -19,6 +20,19 @@ Deno.test("DLatch test", () => {
       return dLatch.tick(in_, enable);
     },
     "DLatch",
+    { in_: "in" },
+  );
+});
+
+Deno.test("DFF test", () => {
+  const dff = new DFF();
+
+  evaluate(
+    (time: string, in_: Bool) => {
+      const clock = time.includes("+") ? 1 : 0;
+      return dff.tick(in_, clock);
+    },
+    "DFF",
     { in_: "in" },
   );
 });

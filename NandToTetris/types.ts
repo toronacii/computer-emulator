@@ -10,6 +10,12 @@ export type Bool6 = BoolTuple<6>
 
 export type Bool8 = BoolTuple<8>
 
+export type Bool9 = BoolTuple<9>
+
+export type Bool12 = BoolTuple<12>
+
+export type Bool14 = BoolTuple<14>
+
 export type Bool16 = BoolTuple<16>
 
 export type Bool32 = BoolTuple<32>

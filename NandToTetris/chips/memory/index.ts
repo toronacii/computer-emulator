@@ -5,3 +5,6 @@ export * from './Bit.ts';
 export * from './Register.ts';
 export * from './RAM8.ts';
 export * from './RAM64.ts';
+export * from './RAM512.ts';
+export * from './RAM4K.ts';
+export * from './RAM16K.ts';

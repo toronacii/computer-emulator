@@ -1,13 +1,16 @@
 import { assertEquals } from "jsr:@std/assert/equals";
 import { getCases } from "../../util.ts";
 import { SRLatch } from "../SRLatch.ts";
-import { Bool, Bool16, Bool3, Bool6 } from "../../../types.ts";
+import { Bool, Bool16, Bool3, Bool6, Bool9, Bool12, Bool14 } from "../../../types.ts";
 import { DLatch } from "../DLatch.ts";
 import { DFF } from "../DFF.ts";
 import { Bit } from "../Bit.ts";
 import { Register } from "../Register.ts";
 import { RAM8 } from "../RAM8.ts";
 import { RAM64 } from "../RAM64.ts";
+import { RAM512 } from "../RAM512.ts";
+import { RAM4K } from "../RAM4K.ts";
+import { RAM16K } from "../RAM16K.ts";
 
 Deno.test("SRLatch test", () => {
   const latch = new SRLatch();
@@ -93,6 +96,48 @@ Deno.test("RAM64 test", () => {
     "RAM64",
     { in_: "in" },
     parseRAMN(6),
+  );
+});
+
+Deno.test("RAM512 test", () => {
+  const ram = new RAM512();
+
+  evaluate(
+    (time: string, in_: Bool16, load: Bool, address: Bool9) => {
+      const clock = time.includes("+") ? 1 : 0;
+      return ram.tick(in_, load, address, clock);
+    },
+    "RAM512",
+    { in_: "in" },
+    parseRAMN(9),
+  );
+});
+
+Deno.test("RAM4K test", () => {
+  const ram = new RAM4K();
+
+  evaluate(
+    (time: string, in_: Bool16, load: Bool, address: Bool12) => {
+      const clock = time.includes("+") ? 1 : 0;
+      return ram.tick(in_, load, address, clock);
+    },
+    "RAM4K",
+    { in_: "in" },
+    parseRAMN(12),
+  );
+});
+
+Deno.test("RAM16K test", () => {
+  const ram = new RAM16K();
+
+  evaluate(
+    (time: string, in_: Bool16, load: Bool, address: Bool14) => {
+      const clock = time.includes("+") ? 1 : 0;
+      return ram.tick(in_, load, address, clock);
+    },
+    "RAM16K",
+    { in_: "in" },
+    parseRAMN(14),
   );
 });
 

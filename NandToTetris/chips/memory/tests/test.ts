@@ -1,11 +1,12 @@
 import { assertEquals } from "jsr:@std/assert/equals";
 import { getCases } from "../../util.ts";
 import { SRLatch } from "../SRLatch.ts";
-import { Bool, Bool16 } from "../../../types.ts";
+import { Bool, Bool16, Bool3 } from "../../../types.ts";
 import { DLatch } from "../DLatch.ts";
 import { DFF } from "../DFF.ts";
 import { Bit } from "../Bit.ts";
 import { Register } from "../Register.ts";
+import { RAM8 } from "../RAM8.ts";
 
 Deno.test("SRLatch test", () => {
   const latch = new SRLatch();
@@ -66,6 +67,20 @@ Deno.test("Register test", () => {
   );
 });
 
+Deno.test("RAM8 test", () => {
+  const ram = new RAM8();
+
+  evaluate(
+    (time: string, in_: Bool16, load: Bool, address: Bool3) => {
+      const clock = time.includes("+") ? 1 : 0;
+      return ram.tick(in_, load, address, clock);
+    },
+    "RAM8",
+    { in_: "in" },
+    parseRAM8,
+  );
+});
+
 function evaluate(fn: Function, file: string, args?: any, customParse: Function = parse) {
   const cases = getCases(fn, "memory/tests/cases/" + file, args, customParse);
   cases.forEach(([value, expected], i) => {
@@ -112,4 +127,27 @@ function decimalToBool16(n: number): Bool16 {
     bits.push(((unsigned >> i) & 1) as Bool);
   }
   return bits as Bool16;
+}
+
+/**
+ * Parser específico del RAM8: extiende parseRegister agregando
+ * conversión de address (decimal 0..7 → Bool3 big-endian).
+ */
+function parseRAM8(name: string, value: string, defaultParse: Function) {
+  if (name === "address") {
+    return decimalToBool3(parseInt(value, 10));
+  }
+  return parseRegister(name, value, defaultParse);
+}
+
+/**
+ * Convierte un entero 0..7 a Bool3 big-endian (MSB en índice 0).
+ * Ej: 5 = 0b101 → [1, 0, 1].
+ */
+function decimalToBool3(n: number): Bool3 {
+  return [
+    ((n >> 2) & 1) as Bool,
+    ((n >> 1) & 1) as Bool,
+    (n & 1) as Bool,
+  ];
 }

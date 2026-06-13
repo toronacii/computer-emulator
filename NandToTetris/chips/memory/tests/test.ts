@@ -4,6 +4,7 @@ import { SRLatch } from "../SRLatch.ts";
 import { Bool } from "../../../types.ts";
 import { DLatch } from "../DLatch.ts";
 import { DFF } from "../DFF.ts";
+import { Bit } from "../Bit.ts";
 
 Deno.test("SRLatch test", () => {
   const latch = new SRLatch();
@@ -33,6 +34,19 @@ Deno.test("DFF test", () => {
       return dff.tick(in_, clock);
     },
     "DFF",
+    { in_: "in" },
+  );
+});
+
+Deno.test("Bit test", () => {
+  const bit = new Bit();
+
+  evaluate(
+    (time: string, in_: Bool, load: Bool) => {
+      const clock = time.includes("+") ? 1 : 0;
+      return bit.tick(in_, load, clock);
+    },
+    "Bit",
     { in_: "in" },
   );
 });

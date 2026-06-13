@@ -6,6 +6,8 @@ export type Bool3 = BoolTuple<3>
 
 export type Bool4 = BoolTuple<4>
 
+export type Bool6 = BoolTuple<6>
+
 export type Bool8 = BoolTuple<8>
 
 export type Bool16 = BoolTuple<16>

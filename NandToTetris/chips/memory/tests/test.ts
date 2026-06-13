@@ -1,12 +1,13 @@
 import { assertEquals } from "jsr:@std/assert/equals";
 import { getCases } from "../../util.ts";
 import { SRLatch } from "../SRLatch.ts";
-import { Bool, Bool16, Bool3 } from "../../../types.ts";
+import { Bool, Bool16, Bool3, Bool6 } from "../../../types.ts";
 import { DLatch } from "../DLatch.ts";
 import { DFF } from "../DFF.ts";
 import { Bit } from "../Bit.ts";
 import { Register } from "../Register.ts";
 import { RAM8 } from "../RAM8.ts";
+import { RAM64 } from "../RAM64.ts";
 
 Deno.test("SRLatch test", () => {
   const latch = new SRLatch();
@@ -77,7 +78,21 @@ Deno.test("RAM8 test", () => {
     },
     "RAM8",
     { in_: "in" },
-    parseRAM8,
+    parseRAMN(3),
+  );
+});
+
+Deno.test("RAM64 test", () => {
+  const ram = new RAM64();
+
+  evaluate(
+    (time: string, in_: Bool16, load: Bool, address: Bool6) => {
+      const clock = time.includes("+") ? 1 : 0;
+      return ram.tick(in_, load, address, clock);
+    },
+    "RAM64",
+    { in_: "in" },
+    parseRAMN(6),
   );
 });
 
@@ -130,24 +145,27 @@ function decimalToBool16(n: number): Bool16 {
 }
 
 /**
- * Parser específico del RAM8: extiende parseRegister agregando
- * conversión de address (decimal 0..7 → Bool3 big-endian).
+ * Parser factory para chips RAM con address de N bits.
+ * Reusa parseRegister para in/out (decimal con signo → Bool16) y
+ * convierte address a BoolN big-endian.
  */
-function parseRAM8(name: string, value: string, defaultParse: Function) {
-  if (name === "address") {
-    return decimalToBool3(parseInt(value, 10));
-  }
-  return parseRegister(name, value, defaultParse);
+function parseRAMN(addressBits: number) {
+  return (name: string, value: string, defaultParse: Function) => {
+    if (name === "address") {
+      return decimalToBoolN(parseInt(value, 10), addressBits);
+    }
+    return parseRegister(name, value, defaultParse);
+  };
 }
 
 /**
- * Convierte un entero 0..7 a Bool3 big-endian (MSB en índice 0).
- * Ej: 5 = 0b101 → [1, 0, 1].
+ * Convierte un entero >=0 a una tupla Bool de N bits, big-endian
+ * (MSB en índice 0). Ej: decimalToBoolN(5, 3) → [1, 0, 1].
  */
-function decimalToBool3(n: number): Bool3 {
-  return [
-    ((n >> 2) & 1) as Bool,
-    ((n >> 1) & 1) as Bool,
-    (n & 1) as Bool,
-  ];
+function decimalToBoolN(n: number, bits: number): Bool[] {
+  const result: Bool[] = [];
+  for (let i = bits - 1; i >= 0; i--) {
+    result.push(((n >> i) & 1) as Bool);
+  }
+  return result;
 }
